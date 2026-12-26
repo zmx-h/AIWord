@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学院日记</title>
+<style>
+:root{--bg:#f2f1ed;--paper:#fffefa;--ink:#283544;--muted:#7b8490;--line:#e8e5de;--teal:#527d7b;--teal-soft:#e8f0ed;--rose:#b77e7c;--gold:#b18b54;--shadow:0 12px 34px #25313c0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei","Noto Sans SC",sans-serif}
+.app{max-width:1320px;margin:0 auto;padding:26px 24px 34px}.masthead{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.brand{font-family:"Songti SC","SimSun",serif;font-size:28px;letter-spacing:.36em;color:#3c6262}.subtitle{font-size:11px;letter-spacing:.2em;color:var(--muted);margin-top:6px}.connection{font-size:12px;color:var(--muted);background:#fffefa;border:1px solid var(--line);border-radius:30px;padding:7px 12px}
+.columns{display:grid;grid-template-columns:278px minmax(0,1fr);gap:18px;align-items:start}.sidebar{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:21px;box-shadow:var(--shadow)}.section-title{font-family:"Songti SC","SimSun",serif;font-size:16px;letter-spacing:.12em;margin:0 0 16px;color:#455b60}.meter{margin:0 0 17px}.meter-top{display:flex;align-items:baseline;gap:6px;font-size:13px;color:var(--muted)}.meter-top strong{margin-left:auto;color:var(--ink);font-size:21px;font-weight:600;font-variant-numeric:tabular-nums}.meter-top small{font-size:11px}.track{height:6px;background:#eeece6;border-radius:8px;overflow:hidden;margin-top:7px}.track i{display:block;height:100%;width:0;background:var(--teal);border-radius:8px;transition:width .3s}.track.hp i{background:var(--rose)}.track.mood i{background:#b69a66}.divider{height:1px;background:var(--line);margin:20px 0}.affinity-row{display:flex;justify-content:space-between;padding:9px 1px;border-bottom:1px solid #f0eee8;font-size:13px}.affinity-row:last-child{border:0}.affinity-row strong{font-weight:600;color:var(--teal);font-variant-numeric:tabular-nums}.affinity-row .unknown{color:#a3a39d;font-weight:400}.meta{font-size:12px;line-height:1.8;color:var(--muted)}
+.main{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow)}.chapter{font-size:11px;letter-spacing:.22em;color:var(--gold);margin:2px 0 16px}.story{height:min(67vh,720px);min-height:430px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:2.05;font-family:"Songti SC","STSong","SimSun",serif;font-size:16px;color:#354252;background:#fff;border:1px solid #eeece6;border-radius:13px;padding:24px 27px;scroll-behavior:smooth}.story:empty:before{content:"故事将在这里展开。";color:#a6aaa9}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:17px}.choice{border:1px solid #d9e4df;background:#f8fbf9;color:#365f5d;border-radius:11px;padding:11px 16px;font:inherit;font-size:14px;line-height:1.5;text-align:left;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}.choice:hover{background:var(--teal-soft);border-color:#a9c2bb;transform:translateY(-1px)}.choice:disabled{opacity:.45;cursor:wait;transform:none}.choice .number{display:inline-flex;align-items:center;justify-content:center;width:23px;height:23px;border-radius:50%;background:#e5efeb;color:#426d68;font-size:12px;margin-right:8px}.footer-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px}.continue{border:0;border-radius:10px;padding:10px 18px;background:var(--teal);color:#fff;font:inherit;cursor:pointer}.continue:disabled{opacity:.45;cursor:wait}.hint{font-size:12px;color:#9a9d9a}.welcome-actions{display:flex;gap:10px;flex-wrap:wrap}.utility-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.utility-actions button{border:1px solid #e2e5df;background:#fff;color:#65716e;border-radius:9px;padding:7px 11px;font:inherit;font-size:12px;cursor:pointer}.utility-actions button:disabled{opacity:.4;cursor:not-allowed}.primary{background:var(--teal);color:white;border-color:var(--teal)}.notice{font-size:12px;color:var(--muted);margin-top:13px;min-height:18px}
+@media(max-width:850px){.app{padding:16px 12px}.columns{grid-template-columns:1fr}.sidebar{position:static;max-height:none;display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.sidebar>.divider{display:none}.sidebar section{padding:5px 0}.sidebar section:last-child{grid-column:1/-1}.story{height:55vh;min-height:330px;padding:18px;font-size:15px}.main{padding:16px}.brand{font-size:23px}}
+@media(max-width:480px){.sidebar{grid-template-columns:1fr}.sidebar section:last-child{grid-column:auto}.masthead{align-items:flex-start}.brand{letter-spacing:.2em}.story{height:52vh}.footer-row{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="masthead"><div><div class="brand">学 院 日 记</div><div class="subtitle">校园生活 · 规则怪谈 · 文字冒险</div></div><div id="connection" class="connection">正在连接本地游戏</div></header>
+<div class="columns">
+<aside class="sidebar">
+<section><h2 class="section-title">角色状态</h2>
+<div class="meter"><div class="meter-top"><span>HP</span><strong id="hp">—</strong><small>/100</small></div><div class="track hp"><i id="hpbar"></i></div></div>
+<div class="meter"><div class="meter-top"><span>心情</span><strong id="mood">—</strong><small>/100</small></div><div class="track mood"><i id="moodbar"></i></div></div>
+<div class="meter"><div class="meter-top"><span>诚信度</span><strong id="honesty">—</strong><small>/100</small></div><div class="track"><i id="honestybar"></i></div></div>
+</section>
+<div class="divider"></div>
+<section><h2 class="section-title">人物好感</h2>
+<div class="affinity-row"><span>鸢尾</span><strong id="iris">—</strong></div><div class="affinity-row"><span>茉莉</span><strong id="jasmine">—</strong></div><div class="affinity-row"><span>四叶草</span><strong id="clover">—</strong></div><div class="affinity-row"><span>飞羽</span><strong id="feiyu">—</strong></div><div class="affinity-row"><span>绣球</span><strong id="xiuqiu">—</strong></div>
+</section>
+<div class="divider"></div>
+<section><h2 class="section-title">游戏进度</h2><div id="progress" class="meta">尚未开始</div><div id="aiStatus" class="meta">叙事模块：等待检测</div></section>
+</aside>
+<main class="main">
+<div class="chapter">STORY / 校园记录</div>
+<div id="story" class="story">欢迎来到《学院日记》。在这里，你将重新经历一段高中生活。日常与人际关系会逐渐展开，而某些看似寻常的规则，也可能隐藏着无法挽回的后果。</div>
+<div id="choices" class="actions welcome-actions"><button class="choice primary" type="button" data-start="start">开始新游戏</button></div>
+<div id="utilityActions" class="utility-actions" hidden><button type="button" data-hotkey="S">保存</button><button type="button" data-hotkey="L">读取存档</button><button type="button" data-hotkey="B">背包</button></div>
+<div class="footer-row"><button id="continue" class="continue" type="button" disabled hidden>继续剧情</button><span id="hint" class="hint">出现选项时，请选择相应条目；阅读剧情时可按 Enter 继续。</span></div>
+<div id="notice" class="notice" aria-live="polite"></div>
+</main>
+</div>
+</div>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+let cursor=0, transcript='', running=false, waiting='stopped', polling=false, requestBusy=false;
+const characterIds=['iris','jasmine','clover','feiyu','xiuqiu'];
+function setMeter(name,value){if(!Number.isFinite(Number(value)))return;const n=Math.max(0,Math.min(100,Number(value)));el(name).textContent=n;el(name+'bar').style.width=n+'%';}
+function updateStatus(s){if(!s)return;setMeter('hp',s.hp);setMeter('mood',s.mood);setMeter('honesty',s.honesty);for(const id of characterIds){const node=el(id);if(s[id]===undefined)continue;if(Number(s[id])<50){node.textContent='???';node.classList.add('unknown')}else{node.textContent=String(s[id])+'/100';node.classList.remove('unknown')}}}
+function plainText(s){return String(s||'').replace(/\x1b\[[0-9;]*m/g,'').replace(/@@STATUS@@\{[^\r\n]*\}\r?\n?/g,'').replace(/@@WEB_PAUSE@@/g,'').replace(/\r/g,'');}
+function cleanStory(s){return plainText(s)
+ .replace(/【状态】[\s\S]*?(?=\n[^\n]*━{4,}|\n\s*\d+\. |$)/g,'')
+ .replace(/^\s*\d+\.\s+开始新游戏\s*$/gm,'').replace(/^\s*\d+\.\s+读取存档\s*$/gm,'')
+ .replace(/^\s*[1-5]\.\s+.*$/gm,'')
+ .replace(/^\s*>\s*$/gm,'').replace(/^请继续。\s*$/gm,'')
+ .replace(/AI叙事：已启用（DeepSeek Responses API）\s*/g,'')
+ .replace(/AI叙事：未检测到 DEEPSEEK_API_KEY，将使用内置剧情。\s*/g,'')
+ .replace(/（回车继续；S存档，L读档，B背包）/g,'').trim();}
+function getCurrentChoices(){const p=plainText(transcript);const match=[...p.matchAll(/(?:^|\n)>\s*$/gm)].pop();if(!match)return[];const end=match.index+match[0].length;const before=p.slice(0,match.index).trimEnd().split('\n');const found=[];for(let i=before.length-1;i>=0;i--){const m=before[i].match(/^\s*([0-5])\.\s*(.+?)\s*$/);if(!m)break;found.unshift({number:m[1],label:m[2]});}return found;}
+function setWaiting(next){waiting=next;el('utilityActions').hidden=!running||!['choice','continue'].includes(next);el('continue').hidden=next!=='continue';el('continue').disabled=next!=='continue'||requestBusy;el('hint').textContent=next==='choice'?'请选择一项以继续。':next==='continue'?'按 Enter 或点击“继续剧情”。':next==='processing'?'正在整理当前剧情，请稍候。':'';if(next!=='choice')renderChoices([]);else renderChoices(getCurrentChoices());}
+function renderChoices(items){const box=el('choices');if(waiting==='idle'||waiting==='stopped'||waiting==='starting'){return;}if(waiting!=='choice'||!items.length){box.replaceChildren();return;}const key=items.map(x=>x.number+':'+x.label).join('|');if(box.dataset.key===key)return;box.dataset.key=key;box.replaceChildren();for(const item of items){const b=document.createElement('button');b.type='button';b.className='choice';const n=document.createElement('span');n.className='number';n.textContent=item.number;b.append(n,document.createTextNode(item.label));b.addEventListener('click',()=>sendInput(item.number));box.appendChild(b);}}
+async function post(path,data={}){const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store'});const payload=await response.json();if(!response.ok)throw new Error(payload.error||'请求失败');return payload;}
+async function startGame(mode){if(requestBusy)return;requestBusy=true;try{cursor=0;transcript='';running=false;waiting='starting';el('choices').dataset.key='';el('choices').replaceChildren();el('continue').hidden=true;el('story').textContent=mode==='load'?'正在读取存档……':'正在开启新的校园生活……';el('notice').textContent='';el('connection').textContent='正在启动';await post(mode==='load'?'/api/load':'/api/start');setWaiting('processing');}catch(err){el('notice').textContent=err.message;el('connection').textContent='启动失败';}finally{requestBusy=false;}}
+async function sendInput(value){if(requestBusy||!running)return;const hotkey=['S','L','B'].includes(String(value).toUpperCase());if(value===''&&waiting!=='continue')return;if(value!==''&&!hotkey&&waiting!=='choice')return;if(hotkey&&!['choice','continue'].includes(waiting))return;requestBusy=true;setWaiting('processing');el('choices').replaceChildren();el('choices').dataset.key='';try{await post('/api/input',{value});}catch(err){el('notice').textContent=err.message;}finally{requestBusy=false;}}
+function setProgress(text){const m=text.match(/第二学期|暑假|第三学期|复习周|考试周/g);if(m)el('progress').textContent=m[m.length-1];}
+async function poll(){if(polling)return;polling=true;try{const response=await fetch('/api/state?since='+cursor,{cache:'no-store'});const s=await response.json();running=!!s.running;if(s.snapshot){transcript=s.text||'';}else if(s.text){transcript+=s.text;}cursor=Number.isFinite(s.cursor)?s.cursor:cursor;updateStatus(s.status);if(s.text||s.snapshot){el('story').textContent=cleanStory(transcript);el('story').scrollTop=el('story').scrollHeight;setProgress(transcript);}if(s.ai_enabled)el('aiStatus').textContent='叙事模块：DeepSeek 已检测密钥，续写结果见剧情';else el('aiStatus').textContent='叙事模块：未检测到密钥';if(s.error)el('notice').textContent=s.error;el('connection').textContent=!running?'游戏已结束':s.waiting==='choice'?'等待选择':s.waiting==='continue'?'等待继续':s.waiting==='starting'?'正在启动':'剧情处理中';if(!requestBusy){if(s.waiting==='idle'&&!running){waiting='idle';el('continue').hidden=true;el('continue').disabled=true;el('hint').textContent='点击“开始新游戏”进入校园生活。';}else{setWaiting(s.waiting);}}if(!running&&s.waiting!=='idle'){el('continue').hidden=true;el('continue').disabled=true;}}
+catch(err){el('connection').textContent='本地服务连接中断';el('notice').textContent='请确认启动网页服务的终端窗口仍在运行。';}finally{polling=false;setTimeout(poll,250);}}
+el('choices').addEventListener('click',e=>{const button=e.target.closest('[data-start]');if(button)startGame(button.dataset.start);});
+el('continue').addEventListener('click',()=>sendInput(''));
+el('utilityActions').addEventListener('click',e=>{const b=e.target.closest('[data-hotkey]');if(b)sendInput(b.dataset.hotkey);});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat&&waiting==='continue'){e.preventDefault();sendInput('');}else if(!e.repeat&&waiting==='choice'&&/^[0-5]$/.test(e.key)){const choice=getCurrentChoices().find(x=>x.number===e.key);if(choice){e.preventDefault();sendInput(choice.number);}}});
+poll();
+</script>
+</body></html>
