@@ -274,17 +274,28 @@ static void pause_line(void) {
 
 
 /* 剧情文本逐行推进；菜单、状态栏和背包界面保持连续显示。 */
+/* 连续剧情按“小段”推进：遇到空行或累计 4 行正文才暂停一次，
+ * 不再每打印一行就等待回车，读起来更连贯。 */
+#define STORY_LINES_PER_PAUSE 4
+
 static void story_printf(const char *fmt, ...) {
     char buffer[16384];
     va_list args;
     va_start(args, fmt);
     vsnprintf(buffer, sizeof(buffer), fmt, args);
     va_end(args);
+    static int pending_lines = 0;
     int has_text = 0;
     for (const char *p = buffer; *p; ++p) {
         putchar((unsigned char)*p);
         if (*p == '\n') {
-            if (has_text) pause_line();
+            if (has_text) {
+                pending_lines++;
+                if (pending_lines >= STORY_LINES_PER_PAUSE) {
+                    pause_line();
+                    pending_lines = 0;
+                }
+            }
             has_text = 0;
         } else if (*p != ' ' && *p != '\t' && *p != '\r') {
             has_text = 1;
@@ -391,10 +402,12 @@ static void show_status(const Game *g) {
     if (g->affection_xiuqiu >= 50) printf("%d/100\n", g->affection_xiuqiu);
     else printf("???\n");
     /* 网页端专用状态快照；前端直接读取结构化数据，不再猜测剧情文本。 */
-    printf("@@STATUS@@{\"hp\":%d,\"mood\":%d,\"honesty\":%d,\"openness\":%d,\"iris\":%d,\"jasmine\":%d,\"clover\":%d,\"feiyu\":%d,\"xiuqiu\":%d}\n",
+    printf("@@STATUS@@{\"hp\":%d,\"mood\":%d,\"honesty\":%d,\"openness\":%d,\"iris\":%d,\"jasmine\":%d,\"clover\":%d,\"feiyu\":%d,\"xiuqiu\":%d,\"study\":%d,\"social\":%d,\"prince\":%d,\"cards\":%d,\"drafts\":%d,\"notebook\":%d}\n",
            g->hp, g->mood, g->honesty, g->openness,
            g->affection_iris, g->affection_jasmine, g->affection_clover,
-           g->affection_feiyu, g->affection_xiuqiu);
+           g->affection_feiyu, g->affection_xiuqiu,
+           g->study_points, g->social_points, g->little_prince,
+           g->reading_cards, g->draftbooks, g->notebook_owned);
     line();
 }
 
