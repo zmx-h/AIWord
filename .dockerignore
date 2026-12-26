@@ -1,0 +1,5 @@
+.git
+*.exe
+*.sav
+xueyuan_diary
+__pycache__

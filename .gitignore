@@ -1,0 +1,8 @@
+# 编译产物
+xueyuan_diary.exe
+xueyuan_diary
+*.sav
+__pycache__/
+
+# 项目运行数据，不提交
+.workbuddy/

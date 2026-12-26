@@ -15,7 +15,7 @@
 </head>
 <body>
 <div class="app">
-<header class="masthead"><div><div class="brand">学 院 日 记</div><div class="subtitle">校园生活 · 规则怪谈 · 文字冒险</div></div><div id="connection" class="connection">正在连接本地游戏</div></header>
+<header class="masthead"><div><div class="brand">学 院 日 记</div><div class="subtitle">校园生活 · 规则怪谈 · 文字冒险</div></div><div id="connection" class="connection">浏览器本地运行（WASM）</div></header>
 <div class="columns">
 <aside class="sidebar">
 <section><h2 class="section-title">角色状态</h2>
@@ -28,7 +28,7 @@
 <div class="affinity-row"><span>鸢尾</span><strong id="iris">—</strong></div><div class="affinity-row"><span>茉莉</span><strong id="jasmine">—</strong></div><div class="affinity-row"><span>四叶草</span><strong id="clover">—</strong></div><div class="affinity-row"><span>飞羽</span><strong id="feiyu">—</strong></div><div class="affinity-row"><span>绣球</span><strong id="xiuqiu">—</strong></div>
 </section>
 <div class="divider"></div>
-<section><h2 class="section-title">游戏进度</h2><div id="progress" class="meta">尚未开始</div><div id="aiStatus" class="meta">叙事模块：等待检测</div></section>
+<section><h2 class="section-title">游戏进度</h2><div id="progress" class="meta">尚未开始</div><div id="aiStatus" class="meta">叙事模块：浏览器内置剧情</div></section>
 </aside>
 <main class="main">
 <div class="chapter">STORY / 校园记录</div>
@@ -43,7 +43,10 @@
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
-let cursor=0, transcript='', running=false, waiting='stopped', polling=false, requestBusy=false;
+const SAVE_KEY='xueyuan_diary_save_v1';
+const CELL_BYTES=1024;
+let worker=null, ctl=null, sab=null;
+let transcript='', controlFloor=0, running=false, waiting='stopped', requestBusy=false;
 const characterIds=['iris','jasmine','clover','feiyu','xiuqiu'];
 function setMeter(name,value){if(!Number.isFinite(Number(value)))return;const n=Math.max(0,Math.min(100,Number(value)));el(name).textContent=n;el(name+'bar').style.width=n+'%';}
 function updateStatus(s){if(!s)return;setMeter('hp',s.hp);setMeter('mood',s.mood);setMeter('honesty',s.honesty);for(const id of characterIds){const node=el(id);if(s[id]===undefined)continue;if(Number(s[id])<50){node.textContent='???';node.classList.add('unknown')}else{node.textContent=String(s[id])+'/100';node.classList.remove('unknown')}}}
@@ -55,20 +58,120 @@ function cleanStory(s){return plainText(s)
  .replace(/^\s*>\s*$/gm,'').replace(/^请继续。\s*$/gm,'')
  .replace(/AI叙事：已启用（DeepSeek Responses API）\s*/g,'')
  .replace(/AI叙事：未检测到 DEEPSEEK_API_KEY，将使用内置剧情。\s*/g,'')
+ .replace(/AI叙事：当前为离线构建。\s*/g,'')
  .replace(/（回车继续；S存档，L读档，B背包）/g,'').trim();}
 function getCurrentChoices(){const p=plainText(transcript);const match=[...p.matchAll(/(?:^|\n)>\s*$/gm)].pop();if(!match)return[];const end=match.index+match[0].length;const before=p.slice(0,match.index).trimEnd().split('\n');const found=[];for(let i=before.length-1;i>=0;i--){const m=before[i].match(/^\s*([0-5])\.\s*(.+?)\s*$/);if(!m)break;found.unshift({number:m[1],label:m[2]});}return found;}
-function setWaiting(next){waiting=next;el('utilityActions').hidden=!running||!['choice','continue'].includes(next);el('continue').hidden=next!=='continue';el('continue').disabled=next!=='continue'||requestBusy;el('hint').textContent=next==='choice'?'请选择一项以继续。':next==='continue'?'按 Enter 或点击“继续剧情”。':next==='processing'?'正在整理当前剧情，请稍候。':'';if(next!=='choice')renderChoices([]);else renderChoices(getCurrentChoices());}
-function renderChoices(items){const box=el('choices');if(waiting==='idle'||waiting==='stopped'||waiting==='starting'){return;}if(waiting!=='choice'||!items.length){box.replaceChildren();return;}const key=items.map(x=>x.number+':'+x.label).join('|');if(box.dataset.key===key)return;box.dataset.key=key;box.replaceChildren();for(const item of items){const b=document.createElement('button');b.type='button';b.className='choice';const n=document.createElement('span');n.className='number';n.textContent=item.number;b.append(n,document.createTextNode(item.label));b.addEventListener('click',()=>sendInput(item.number));box.appendChild(b);}}
-async function post(path,data={}){const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store'});const payload=await response.json();if(!response.ok)throw new Error(payload.error||'请求失败');return payload;}
-async function startGame(mode){if(requestBusy)return;requestBusy=true;try{cursor=0;transcript='';running=false;waiting='starting';el('choices').dataset.key='';el('choices').replaceChildren();el('continue').hidden=true;el('story').textContent=mode==='load'?'正在读取存档……':'正在开启新的校园生活……';el('notice').textContent='';el('connection').textContent='正在启动';await post(mode==='load'?'/api/load':'/api/start');setWaiting('processing');}catch(err){el('notice').textContent=err.message;el('connection').textContent='启动失败';}finally{requestBusy=false;}}
-async function sendInput(value){if(requestBusy||!running)return;const hotkey=['S','L','B'].includes(String(value).toUpperCase());if(value===''&&waiting!=='continue')return;if(value!==''&&!hotkey&&waiting!=='choice')return;if(hotkey&&!['choice','continue'].includes(waiting))return;requestBusy=true;setWaiting('processing');el('choices').replaceChildren();el('choices').dataset.key='';try{await post('/api/input',{value});}catch(err){el('notice').textContent=err.message;}finally{requestBusy=false;}}
+const loadSave=()=>{try{return localStorage.getItem(SAVE_KEY)||''}catch(e){return''}};
+const storeSave=v=>{try{localStorage.setItem(SAVE_KEY,v)}catch(e){}};
+function computeWaiting(text){
+ const tail=String(text||'').slice(controlFloor).replace(/\x1b\[[0-9;]*m/g,'').replace(/\r/g,'');
+ const markerAt=tail.lastIndexOf('@@WEB_PAUSE@@');
+ const prompts=[...tail.matchAll(/^>\s*$/gm)];
+ const promptAt=prompts.length?prompts[prompts.length-1].index:-1;
+ if(markerAt>promptAt)return 'continue';
+ if(promptAt>=0)return 'choice';
+ return 'processing';
+}
+function renderStartButtons(){
+ const box=el('choices');
+ if(box.dataset.key==='start')return;
+ box.dataset.key='start';
+ box.replaceChildren();
+ const b=document.createElement('button');b.type='button';b.className='choice primary';b.dataset.start='start';b.textContent='开始新游戏';box.appendChild(b);
+ if(loadSave()){const l=document.createElement('button');l.type='button';l.className='choice';l.dataset.start='load';l.textContent='读取存档';box.appendChild(l);}
+}
+function setWaiting(next){
+ waiting=next;
+ el('utilityActions').hidden=!running||!['choice','continue'].includes(next);
+ el('continue').hidden=next!=='continue';
+ el('continue').disabled=next!=='continue'||requestBusy;
+ el('hint').textContent=next==='choice'?'请选择一项以继续。':next==='continue'?'按 Enter 或点击“继续剧情”。':next==='processing'?'正在整理当前剧情，请稍候。':next==='idle'?'点击“开始新游戏”进入校园生活。':'';
+ if(next==='idle'){renderStartButtons();return;}
+ if(next!=='choice'){el('choices').dataset.key='';el('choices').replaceChildren();return;}
+ renderChoices(getCurrentChoices());
+}
+function renderChoices(items){const box=el('choices');if(waiting!=='choice'||!items.length){if(waiting!=='idle'&&waiting!=='starting'){box.dataset.key='';box.replaceChildren();}return;}const key=items.map(x=>x.number+':'+x.label).join('|');if(box.dataset.key===key)return;box.dataset.key=key;box.replaceChildren();for(const item of items){const b=document.createElement('button');b.type='button';b.className='choice';const n=document.createElement('span');n.className='number';n.textContent=item.number;b.append(n,document.createTextNode(item.label));b.addEventListener('click',()=>sendInput(item.number));box.appendChild(b);}}
+function sendLine(value){
+ if(!ctl)throw new Error('游戏引擎尚未就绪。');
+ const bytes=new TextEncoder().encode(String(value)+'\n');
+ if(bytes.length>CELL_BYTES)throw new Error('输入过长。');
+ for(let i=0;i<bytes.length;i++)ctl[2+i]=bytes[i];
+ Atomics.store(ctl,1,bytes.length);
+ Atomics.store(ctl,0,1);
+ Atomics.notify(ctl,0);
+}
+function startGame(mode){
+ if(requestBusy)return;
+ requestBusy=true;
+ try{
+  if(worker){worker.terminate();worker=null;}
+  transcript='';controlFloor=0;running=true;waiting='starting';
+  el('choices').dataset.key='';el('choices').replaceChildren();
+  el('continue').hidden=true;el('continue').disabled=true;
+  el('story').textContent=mode==='load'?'正在读取存档……':'正在开启新的校园生活……';
+  el('notice').textContent='';
+  el('connection').textContent='浏览器本地运行中';
+  if(mode==='load'&&!loadSave())el('notice').textContent='尚未找到本地存档，将直接开始新游戏。';
+  sab=new SharedArrayBuffer(4*(2+CELL_BYTES));
+  ctl=new Int32Array(sab);
+  worker=new Worker('game-worker.js');
+  worker.onmessage=e=>{
+   const m=e.data;
+   if(m.type==='output'){
+    transcript+=m.text||'';
+    el('story').textContent=cleanStory(transcript);
+    el('story').scrollTop=el('story').scrollHeight;
+    setProgress(transcript);
+    const statusMatches=[...transcript.matchAll(/@@STATUS@@(\{[^\r\n]*\})/g)];
+    if(statusMatches.length){try{updateStatus(JSON.parse(statusMatches[statusMatches.length-1][1]));}catch(err){}}
+    const w=computeWaiting(transcript);
+    if(w==='continue'||w==='choice')setWaiting(w);
+    else if(waiting!=='starting')setWaiting('processing');
+    el('connection').textContent=w==='choice'?'等待选择':w==='continue'?'等待继续':'剧情处理中';
+   }else if(m.type==='save'){
+    storeSave(m.data);
+    el('notice').textContent='已保存到本浏览器（存档保存在本机 localStorage）。';
+   }else if(m.type==='exit'){
+    running=false;setWaiting('idle');
+    el('connection').textContent='本局已结束';
+   }else if(m.type==='error'){
+    running=false;setWaiting('idle');
+    el('connection').textContent='游戏运行出错';
+    el('notice').textContent='浏览器运行出错：'+m.message;
+   }
+  };
+  worker.onerror=()=>{
+   running=false;setWaiting('idle');
+   el('connection').textContent='游戏加载失败';
+   el('notice').textContent='请确认 game.js 与 game-worker.js 已部署，且站点启用了跨源隔离响应头（COOP/COEP）。';
+  };
+  worker.postMessage({type:'start',sab,save:mode==='load'?loadSave():''});
+  setWaiting('processing');
+ }catch(err){
+  running=false;setWaiting('idle');
+  el('connection').textContent='当前环境不支持';
+  el('notice').textContent='无法启用浏览器运行环境：'+err.message+'。请通过带 COOP/COEP 响应头的 http(s) 页面访问，不要直接双击本地 HTML 文件。';
+ }finally{requestBusy=false;}
+}
+function sendInput(value){
+ if(requestBusy||!running)return;
+ const hotkey=['S','L','B'].includes(String(value).toUpperCase());
+ if(value===''&&waiting!=='continue')return;
+ if(value!==''&&!hotkey&&waiting!=='choice')return;
+ if(hotkey&&!['choice','continue'].includes(waiting))return;
+ controlFloor=transcript.length;
+ requestBusy=true;
+ setWaiting('processing');
+ el('choices').dataset.key='';
+ el('choices').replaceChildren();
+ try{sendLine(value);}catch(err){el('notice').textContent=err.message;}
+ finally{requestBusy=false;}
+}
 function setProgress(text){const m=text.match(/第二学期|暑假|第三学期|复习周|考试周/g);if(m)el('progress').textContent=m[m.length-1];}
-async function poll(){if(polling)return;polling=true;try{const response=await fetch('/api/state?since='+cursor,{cache:'no-store'});const s=await response.json();running=!!s.running;if(s.snapshot){transcript=s.text||'';}else if(s.text){transcript+=s.text;}cursor=Number.isFinite(s.cursor)?s.cursor:cursor;updateStatus(s.status);if(s.text||s.snapshot){el('story').textContent=cleanStory(transcript);el('story').scrollTop=el('story').scrollHeight;setProgress(transcript);}if(s.ai_enabled)el('aiStatus').textContent='叙事模块：DeepSeek 已检测密钥，续写结果见剧情';else el('aiStatus').textContent='叙事模块：未检测到密钥';if(s.error)el('notice').textContent=s.error;el('connection').textContent=!running?'游戏已结束':s.waiting==='choice'?'等待选择':s.waiting==='continue'?'等待继续':s.waiting==='starting'?'正在启动':'剧情处理中';if(!requestBusy){if(s.waiting==='idle'&&!running){waiting='idle';el('continue').hidden=true;el('continue').disabled=true;el('hint').textContent='点击“开始新游戏”进入校园生活。';}else{setWaiting(s.waiting);}}if(!running&&s.waiting!=='idle'){el('continue').hidden=true;el('continue').disabled=true;}}
-catch(err){el('connection').textContent='本地服务连接中断';el('notice').textContent='请确认启动网页服务的终端窗口仍在运行。';}finally{polling=false;setTimeout(poll,250);}}
 el('choices').addEventListener('click',e=>{const button=e.target.closest('[data-start]');if(button)startGame(button.dataset.start);});
 el('continue').addEventListener('click',()=>sendInput(''));
 el('utilityActions').addEventListener('click',e=>{const b=e.target.closest('[data-hotkey]');if(b)sendInput(b.dataset.hotkey);});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.repeat&&waiting==='continue'){e.preventDefault();sendInput('');}else if(!e.repeat&&waiting==='choice'&&/^[0-5]$/.test(e.key)){const choice=getCurrentChoices().find(x=>x.number===e.key);if(choice){e.preventDefault();sendInput(choice.number);}}});
-poll();
+renderStartButtons();
 </script>
 </body></html>

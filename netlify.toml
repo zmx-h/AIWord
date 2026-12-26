@@ -1,0 +1,21 @@
+# Netlify 只托管前端静态文件（public/），游戏本身在浏览器里以 WASM 运行。
+
+[build]
+  publish = "public"
+
+# SharedArrayBuffer 需要跨源隔离（COOP + COEP），否则浏览器 WASM 的输入桥接无法工作。
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Cross-Origin-Opener-Policy = "same-origin"
+    Cross-Origin-Embedder-Policy = "require-corp"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-store"
+
+[[headers]]
+  for = "/game-worker.js"
+  [headers.values]
+    Cache-Control = "no-store"
